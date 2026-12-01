@@ -48,3 +48,4 @@ Un build émet d'abord un message `running`, puis un message final
 | Doublons | 2 % des messages envoyés deux fois | justifie la déduplication de Silver |
 | Deux temps | running puis résultat | justifie les upserts de Silver |
 | Graine | SIM_SEED = 42 | résultats reproductibles |
+| Tests instables connus | ne font pas échouer le build (mis en quarantaine) | garde le taux d'échec des builds maîtrisé |
