@@ -38,5 +38,15 @@ services:
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic tests --partitions 3 --replication-factor 1
     restart: 'no'
 
+  simulator:
+    build: ./producers
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      SIM_SEED: ${SIM_SEED:-42}
+      SIM_BUILDS_PER_MIN: ${SIM_BUILDS_PER_MIN:-30}
+      
 volumes:
   kafka-data:
