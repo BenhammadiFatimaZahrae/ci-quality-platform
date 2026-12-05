@@ -1,3 +1,4 @@
+# Nettoie Bronze et supprime les tests en double (Hudi)
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, from_json, to_timestamp, to_date
 

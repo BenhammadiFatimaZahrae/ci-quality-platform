@@ -1,3 +1,4 @@
+# Lit les topics Kafka en continu et ecrit les messages bruts dans Bronze
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, to_date
 

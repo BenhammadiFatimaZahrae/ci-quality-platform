@@ -1,3 +1,4 @@
+# Preuves Hudi : historique, incremental, upsert
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col
 

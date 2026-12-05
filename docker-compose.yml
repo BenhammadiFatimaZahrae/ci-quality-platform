@@ -103,6 +103,22 @@ services:
       - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./spark/jobs:/opt/spark/jobs
 
+  spark-bronze:
+    build: ./spark
+    container_name: spark-bronze
+    command: /opt/spark/bin/spark-submit --master spark://spark-master:7077 --driver-memory 512m --executor-memory 768m --total-executor-cores 1 /opt/spark/jobs/stream_bronze.py
+    restart: on-failure
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      spark-master:
+        condition: service_started
+    volumes:
+      - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./spark/jobs:/opt/spark/jobs
+
 volumes:
   kafka-data:
   minio-data:

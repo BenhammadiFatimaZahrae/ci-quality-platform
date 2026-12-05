@@ -1,3 +1,4 @@
+# Controle : nombre de messages dans Bronze
 from pyspark.sql import SparkSession
 
 spark = SparkSession.builder.appName("check_bronze").getOrCreate()

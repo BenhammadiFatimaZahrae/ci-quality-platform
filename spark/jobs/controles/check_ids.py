@@ -1,3 +1,4 @@
+# Controle : build_id reutilises
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, get_json_object, countDistinct
 

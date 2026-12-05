@@ -1,3 +1,4 @@
+# Nettoie Bronze et garde le dernier etat de chaque build (Hudi, upsert)
 from pyspark.sql import SparkSession, Window
 from pyspark.sql.functions import col, from_json, to_timestamp, to_date, row_number, when
 
