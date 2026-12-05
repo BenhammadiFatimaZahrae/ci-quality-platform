@@ -12,7 +12,7 @@ La partie 3 lit les tables Silver pour produire la zone Gold.
 
 | Choix | Raison |
 |---|---|
-| SeaweedFS (API S3) | Remplace MinIO, dont l'image `minio/minio` n'est plus disponible sur Docker Hub. Le service garde le nom `minio`. |
+| SeaweedFS (API S3) | Remplace MinIO : le téléchargement de l'image `minio/minio` a été refusé (accès refusé) et le binaire officiel retourne HTTP 410. Le service garde le nom `minio`. |
 | Spark 3.5.3 | Lecture de Kafka en continu et traitements |
 | Hudi 0.15.0, Copy-on-Write | Upserts ; plus simple que Merge-on-Read et adapté à ce volume |
 | Bronze en Parquet | Message conservé tel quel dans la colonne `value` |
