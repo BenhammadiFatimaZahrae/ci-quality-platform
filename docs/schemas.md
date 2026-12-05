@@ -8,7 +8,7 @@ Clé du message = `project` (même projet, même partition, ordre conservé).
 
 | Champ | Type | Exemple | Remarque |
 |---|---|---|---|
-| build_id | texte | B-000001 | identifiant unique d'un build |
+| build_id | texte | B-261205170946-000001 | identifiant unique d'un build |
 | project | texte | repo-C | repo-A à repo-E |
 | branch | texte | main | main, feature/login, feature/api, fix/bug |
 | commit_sha | texte | 3fa9c1d | 7 caractères hexadécimaux |
@@ -28,8 +28,8 @@ Un build émet d'abord un message `running`, puis un message final
 
 | Champ | Type | Exemple | Remarque |
 |---|---|---|---|
-| test_id | texte | B-000001:test_07 | build_id + nom du test |
-| build_id | texte | B-000001 | lien avec builds |
+| test_id | texte | B-261205170946-000001:test_07 | build_id + nom du test |
+| build_id | texte | B-261205170946-000001 | lien avec builds |
 | project | texte | repo-C | |
 | commit_sha | texte | 3fa9c1d | |
 | test_name | texte | test_07 | test_01 à test_20 |
