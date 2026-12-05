@@ -29,6 +29,7 @@ producer = None if DRY_RUN else Producer(
     {'bootstrap.servers': BOOTSTRAP, 'acks': 'all', 'linger.ms': 20})
 counters = {'sent': 0, 'errors': 0}
 build_counter = 0
+RUN_ID = datetime.now(timezone.utc).strftime('%y%m%d%H%M%S')
 
 
 def now_iso(dt=None):
@@ -73,7 +74,7 @@ def new_build(commit, trigger):
     duration = max(30, int(rng.gauss(200 + 5 * commit['files'], 20)))
     if rng.random() < 0.05:
         duration *= 2
-    return {'build_id': 'B-%06d' % build_counter, 'commit': commit,
+    return {'build_id': 'B-%s-%06d' % (RUN_ID, build_counter), 'commit': commit,
             'trigger': trigger, 'started': datetime.now(timezone.utc),
             'duration': duration,
             'result': 'failure' if commit['bad_tests'] else 'success'}
@@ -95,7 +96,7 @@ def build_event(b, final):
 
 def emit_tests(b):
     c = b['commit']
-    trng = random.Random('%d-%s' % (SEED, b['build_id']))  # resultats reproductibles
+    trng = random.Random('%d-%s' % (SEED, 'B-' + b['build_id'][-6:]))  # resultats reproductibles
     for name in ALL_TESTS:
         if name in c['bad_tests']:
             status = 'fail'
