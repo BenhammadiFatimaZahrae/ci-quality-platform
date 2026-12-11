@@ -20,4 +20,8 @@ RUN dl $MVN/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar
 WORKDIR /opt/spark
 
 RUN mkdir -p /opt/spark/jobs /tmp/spark-events && chown -R spark:spark /opt/spark/jobs /tmp/spark-events
+# numpy est necessaire pour MLlib
+RUN apt-get update && apt-get install -y --no-install-recommends python3-numpy \
+    && rm -rf /var/lib/apt/lists/*
+
 USER spark
