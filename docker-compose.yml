@@ -1,3 +1,25 @@
+x-airflow-common: &airflow-common
+  build: ./airflow
+  image: ci-airflow:2.10.5
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'false'
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY:-change-me-in-env}
+    SPARK_MASTER: ${SPARK_MASTER:-local[2]}
+    SERVING_JDBC_URL: jdbc:postgresql://postgres-serving:5432/${POSTGRES_SERVING_DB:-serving}
+    SERVING_USER: ${POSTGRES_SERVING_USER:-ci}
+    SERVING_PASSWORD: ${POSTGRES_SERVING_PASSWORD:-ci_password}
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - ./spark/jobs:/opt/spark/jobs:ro
+    - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+    - airflow-logs:/opt/airflow/logs
+  depends_on:
+    postgres-airflow:
+      condition: service_healthy
+
 services:
   kafka:
     image: apache/kafka:3.8.0
@@ -119,6 +141,101 @@ services:
       - ./spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./spark/jobs:/opt/spark/jobs
 
+  postgres-serving:
+    image: postgres:16
+    container_name: postgres-serving
+    environment:
+      POSTGRES_USER: ${POSTGRES_SERVING_USER:-ci}
+      POSTGRES_PASSWORD: ${POSTGRES_SERVING_PASSWORD:-ci_password}
+      POSTGRES_DB: ${POSTGRES_SERVING_DB:-serving}
+    ports:
+      - '5433:5432'
+    volumes:
+      - serving-data:/var/lib/postgresql/data
+      - ./sql/serving_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-airflow:
+    image: postgres:16
+    container_name: postgres-airflow
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U airflow -d airflow']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    <<: *airflow-common
+    container_name: airflow-init
+    entrypoint: ['/bin/bash', '-c']
+    command:
+      - |
+        airflow db migrate &&
+        (airflow users create --username ${AIRFLOW_ADMIN_USER:-admin} --password ${AIRFLOW_ADMIN_PASSWORD:-admin} \
+          --firstname Admin --lastname CI --role Admin --email admin@example.com || true)
+    restart: 'no'
+
+  airflow-webserver:
+    <<: *airflow-common
+    container_name: airflow-webserver
+    command: webserver
+    ports:
+      - '8081:8080'
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:8080/health']
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  airflow-scheduler:
+    <<: *airflow-common
+    container_name: airflow-scheduler
+    command: scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: grafana
+    depends_on:
+      postgres-serving:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/ci_quality.json
+      POSTGRES_SERVING_USER: ${POSTGRES_SERVING_USER:-ci}
+      POSTGRES_SERVING_PASSWORD: ${POSTGRES_SERVING_PASSWORD:-ci_password}
+      POSTGRES_SERVING_DB: ${POSTGRES_SERVING_DB:-serving}
+    ports:
+      - '3000:3000'
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
 volumes:
   kafka-data:
   minio-data:
+  serving-data:
+  airflow-db:
+  airflow-logs:
+  grafana-data:
