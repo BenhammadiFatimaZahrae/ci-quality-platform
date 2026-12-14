@@ -1,0 +1,48 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: ci-quality
+    folder: CI Quality
+    interval: 1m
+    rules:
+      - uid: low-success-rate
+        title: Taux de reussite < 70 % (un projet, aujourd'hui ou hier)
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Le taux de reussite d'un projet est passe sous 70 %
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: serving-pg
+            model:
+              refId: A
+              format: time_series
+              rawQuery: true
+              editorMode: code
+              rawSql: |
+                SELECT NOW() AS time, project,
+                       100.0 * SUM(nb_success) / NULLIF(SUM(nb_builds), 0) AS success_rate
+                FROM gold_project_stability
+                WHERE build_date >= CURRENT_DATE - 1
+                GROUP BY project
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+              settings: { mode: dropNN }
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [70] }

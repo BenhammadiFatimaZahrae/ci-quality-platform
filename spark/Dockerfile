@@ -17,6 +17,7 @@ RUN dl $MVN/org/apache/spark/spark-sql-kafka-0-10_2.12/3.5.3/spark-sql-kafka-0-1
 RUN dl $MVN/org/apache/spark/spark-token-provider-kafka-0-10_2.12/3.5.3/spark-token-provider-kafka-0-10_2.12-3.5.3.jar
 RUN dl $MVN/org/apache/kafka/kafka-clients/3.4.1/kafka-clients-3.4.1.jar
 RUN dl $MVN/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar
+RUN dl $MVN/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar
 WORKDIR /opt/spark
 
 RUN mkdir -p /opt/spark/jobs /tmp/spark-events && chown -R spark:spark /opt/spark/jobs /tmp/spark-events
