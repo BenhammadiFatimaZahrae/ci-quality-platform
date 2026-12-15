@@ -10,7 +10,8 @@ PROPS = {
     "password": os.environ.get("SERVING_PASSWORD", "ci_password"),
     "driver": "org.postgresql.Driver",
 }
-TABLES = ["gold_project_stability", "gold_flaky_tests", "gold_dora", "gold_build_predictions"]
+TABLES = ["gold_project_stability", "gold_flaky_tests", "gold_dora", "gold_build_predictions",
+          "gold_kafka_ingest_daily", "gold_kafka_partitions"]
 
 
 def main():

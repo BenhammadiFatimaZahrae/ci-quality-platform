@@ -35,3 +35,16 @@ CREATE TABLE IF NOT EXISTS export_log (
     nb_lignes   BIGINT,
     exported_at TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS gold_kafka_ingest_daily (
+    topic         TEXT,
+    ingest_date   DATE,
+    nb_messages   BIGINT,
+    last_kafka_ts TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS gold_kafka_partitions (
+    topic           TEXT,
+    kafka_partition INTEGER,
+    nb_messages     BIGINT,
+    last_offset     BIGINT,
+    last_kafka_ts   TIMESTAMP
+);
