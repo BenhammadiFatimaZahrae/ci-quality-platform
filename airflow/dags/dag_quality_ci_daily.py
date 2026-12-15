@@ -1,4 +1,4 @@
-"""DAG quotidien : Silver -> controle qualite -> indicateurs Gold -> modele MLlib -> export Postgres.
+"""DAG quotidien : Silver -> controle qualite -> indicateurs Gold -> stats Kafka -> modele MLlib -> export Postgres.
 
 Les jobs tournent en mode local dans le conteneur Airflow (SPARK_MASTER=local[2]) pour ne pas
 concurrencer le streaming Bronze sur le petit worker du cluster. Mettre
@@ -42,9 +42,11 @@ with DAG(
         task_id="check_data_quality", bash_command=f"{SEUILS}{SUBMIT} {JOBS}/check_quality.py")
     compute = BashOperator(
         task_id="compute_indicators", bash_command=f"{SUBMIT} {JOBS}/gold_indicators.py")
+    kafka_stats = BashOperator(
+        task_id="kafka_ingest_stats", bash_command=f"{SUBMIT} {JOBS}/kafka_ingest_stats.py")
     retrain = BashOperator(
         task_id="retrain_model", bash_command=f"{SUBMIT} {JOBS}/train_model.py")
     export = BashOperator(
         task_id="export_to_serving", bash_command=f"{SUBMIT} {JOBS}/export_serving.py")
 
-    silver_builds >> silver_tests >> check_quality >> compute >> retrain >> export
+    silver_builds >> silver_tests >> check_quality >> compute >> kafka_stats >> retrain >> export
